@@ -1,0 +1,22 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Data and local working docs
+data/
+idea.md
+docs/plan.md
+docs/plans/
+
+# Model training artifacts
+catboost_info/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

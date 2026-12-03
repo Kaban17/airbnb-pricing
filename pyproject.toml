@@ -1,0 +1,37 @@
+[project]
+name = "airbnb-pricing"
+version = "0.1.0"
+description = "Leakage-free Airbnb NYC nightly price prediction with tabular models, NLP ablation, and SHAP error analysis"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "catboost>=1.2.7",
+    "matplotlib>=3.9",
+    "numpy>=1.26,<2.3",
+    "pandas>=2.2",
+    "pyarrow>=17.0",
+    "scikit-learn>=1.5",
+    "scipy>=1.14",
+    "seaborn>=0.13",
+    "shap>=0.46",
+    "statsmodels>=0.14",
+    "torch>=2.4",
+    "transformers>=4.45",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[project.scripts]
+airbnb-pricing = "airbnb_pricing.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/airbnb_pricing"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
