@@ -1,0 +1,62 @@
+{
+  "n_obs": 15524,
+  "n_features": 17,
+  "features": [
+    "accommodates",
+    "bedrooms",
+    "beds",
+    "bathrooms_num",
+    "minimum_nights",
+    "is_short_term",
+    "availability_365",
+    "number_of_reviews",
+    "reviews_per_month",
+    "review_scores_rating",
+    "has_reviews",
+    "host_is_superhost",
+    "calculated_host_listings_count",
+    "hosts_time_as_host_years",
+    "latitude",
+    "longitude",
+    "description_len"
+  ],
+  "condition_number_raw": 695411.9610710107,
+  "condition_number_scaled": 3.386381138549826,
+  "max_vif": 2.672663662093701,
+  "top_vifs": {
+    "beds": 2.672663662093701,
+    "is_short_term": 2.4042594730162232,
+    "bedrooms": 2.3644673961363174,
+    "number_of_reviews": 2.312295052519945,
+    "reviews_per_month": 2.2891882126682264
+  },
+  "ols_raw": {
+    "r_squared": 0.20563218651673154,
+    "adj_r_squared": 0.20476128152323125,
+    "f_statistic": 236.1132248079849,
+    "f_pvalue": 0.0,
+    "aic": 239541.94938731598,
+    "bic": 239679.65195218078,
+    "resid_skew": 20.891861775136658,
+    "resid_kurtosis": 762.5209517422742,
+    "jarque_bera_stat": 374269381.00497437,
+    "jarque_bera_pvalue": 0.0,
+    "breusch_pagan_lm": 237.96996552869808,
+    "breusch_pagan_pvalue": 5.922352912674011e-41
+  },
+  "ols_log1p": {
+    "r_squared": 0.5480122479642173,
+    "adj_r_squared": 0.5475167112826356,
+    "f_statistic": 1105.8964317532357,
+    "f_pvalue": 0.0,
+    "aic": 27322.40703848497,
+    "bic": 27460.109603349767,
+    "resid_skew": 0.6850705701989919,
+    "resid_kurtosis": 5.613268985557014,
+    "jarque_bera_stat": 5631.629536536392,
+    "jarque_bera_pvalue": 0.0,
+    "breusch_pagan_lm": 575.2686357275117,
+    "breusch_pagan_pvalue": 2.4408849398220206e-111,
+    "aic_jacobian_adjusted": 191357.99217671144
+  }
+}
