@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 
 from airbnb_pricing.config import MAX_PRED_PRICE, P99_PRICE_THRESHOLD
@@ -80,3 +84,13 @@ def aggregate_cv_metrics(fold_metrics: list[dict[str, float]]) -> dict[str, dict
         }
         for key in keys
     }
+
+
+def merge_metrics_json(path: Path, updates: dict[str, Any]) -> None:
+    """Merge experiment metric updates into a JSON file while preserving existing keys."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing: dict[str, Any] = {}
+    if path.exists():
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    existing.update(updates)
+    path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")

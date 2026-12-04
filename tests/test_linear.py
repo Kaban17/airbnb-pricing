@@ -5,8 +5,8 @@ import json
 import numpy as np
 import pandas as pd
 
+from airbnb_pricing.metrics import merge_metrics_json
 from airbnb_pricing.models.linear import (
-    _merge_metrics_json,
     evaluate_linear_models,
     run_ols_diagnostics,
 )
@@ -102,7 +102,7 @@ def test_evaluate_linear_models_handles_missing_and_unseen_categories():
 
 def test_merge_metrics_json_preserves_existing_keys(tmp_path):
     path = tmp_path / "metrics.json"
-    _merge_metrics_json(path, {"a": 1})
-    _merge_metrics_json(path, {"b": 2})
+    merge_metrics_json(path, {"a": 1})
+    merge_metrics_json(path, {"b": 2})
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert loaded == {"a": 1, "b": 2}

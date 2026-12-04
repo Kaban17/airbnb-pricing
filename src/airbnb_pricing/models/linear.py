@@ -19,13 +19,19 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from statsmodels.stats.diagnostic import het_breuschpagan
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from airbnb_pricing.config import DATA_RAW_PATH, MAX_PRED_PRICE, RANDOM_STATE, RESULTS_DIR
+from airbnb_pricing.config import (
+    DATA_RAW_PATH,
+    MAX_PRED_PRICE,
+    RANDOM_STATE,
+    RESULTS_DIR,
+)
 from airbnb_pricing.data import load_and_clean_listings
 from airbnb_pricing.features.tabular import extract_tabular_features
 from airbnb_pricing.metrics import (
     aggregate_cv_metrics,
     compute_duan_smearing,
     evaluate_predictions,
+    merge_metrics_json,
     safe_expm1,
 )
 from airbnb_pricing.splits import iter_cv_splits, make_dev_holdout_split
@@ -105,7 +111,7 @@ def run_ols_diagnostics(dev_df: pd.DataFrame) -> dict[str, Any]:
     y_log = np.log1p(y_raw)
 
     diagnostics: dict[str, Any] = {
-        "n_obs": int(len(dev_df)),
+        "n_obs": len(dev_df),
         "n_features": len(num_cols),
         "features": num_cols,
         "condition_number_raw": cond_raw,
@@ -372,15 +378,6 @@ def evaluate_linear_models(
     return results
 
 
-def _merge_metrics_json(path: Path, updates: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    existing: dict[str, Any] = {}
-    if path.exists():
-        existing = json.loads(path.read_text(encoding="utf-8"))
-    existing.update(updates)
-    path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
-
-
 def run_linear_stage(data_path: Path = DATA_RAW_PATH, results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
     """Execute Task 2.1 end-to-end and persist diagnostics and metrics."""
     df = load_and_clean_listings(data_path)
@@ -396,7 +393,7 @@ def run_linear_stage(data_path: Path = DATA_RAW_PATH, results_dir: Path = RESULT
         json.dumps(diagnostics, indent=2) + "\n",
         encoding="utf-8",
     )
-    _merge_metrics_json(results_dir / "metrics.json", linear_results)
+    merge_metrics_json(results_dir / "metrics.json", linear_results)
 
     return {"diagnostics": diagnostics, "metrics": linear_results}
 

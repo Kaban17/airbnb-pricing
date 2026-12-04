@@ -31,13 +31,16 @@ class AmenitiesFeatureExtractor:
             for item in set(parse_amenities_list(raw)):
                 counts[item] += 1
 
-        # Keep amenities that are neither ultra-rare nor near-100% constant
+        # Keep amenities that are neither ultra-rare nor near-100% constant (deterministic tie-break)
         max_freq = int(len(df) * 0.98)
-        candidates = [
-            (item, freq)
-            for item, freq in counts.most_common()
-            if self.min_freq <= freq <= max_freq
-        ][: self.top_k]
+        candidates = sorted(
+            (
+                (item, freq)
+                for item, freq in counts.items()
+                if self.min_freq <= freq <= max_freq
+            ),
+            key=lambda kv: (-kv[1], kv[0]),
+        )[: self.top_k]
 
         used_names: set[str] = set()
         self._selected = []
