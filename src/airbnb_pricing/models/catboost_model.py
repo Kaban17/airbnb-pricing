@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -16,6 +17,7 @@ from airbnb_pricing.data import load_and_clean_listings
 from airbnb_pricing.features.amenities import AmenitiesFeatureExtractor
 from airbnb_pricing.features.geo import GeoFeatureExtractor
 from airbnb_pricing.features.tabular import extract_tabular_features
+from airbnb_pricing.features.tfidf import make_tfidf_feature_builder
 from airbnb_pricing.metrics import (
     aggregate_cv_metrics,
     evaluate_predictions,
@@ -180,7 +182,7 @@ def evaluate_catboost_experiment(
         cb_params=cb_params,
     )
 
-    final_iterations = min(max_iterations, max(50, int(round(float(np.mean(best_iters)) * 1.15))))
+    final_iterations = min(max_iterations, max(50, round(float(np.mean(best_iters) * 1.15))))
     params = {**DEFAULT_CB_PARAMS, **(cb_params or {})}
     params.pop("iterations", None)
 
@@ -311,36 +313,83 @@ def run_catboost_tabular_stage(
     }
 
 
-if __name__ == "__main__":
-    out = run_catboost_tabular_stage()
-    print("=== CatBoost Tabular & Geo/Amenities (CV mean | Holdout) ===")
-    for name in ("catboost_tabular", "catboost_geo_amenities"):
-        res = out[name]
-        cv = res["cv"]
-        ho = res["holdout"]
-        print(
-            f"{name:24s} ({res['n_features']:3d} feats, iters={res['final_iterations']:4d}) | "
-            f"CV RMSLE={cv['rmsle']['mean']:.4f}±{cv['rmsle']['std']:.4f}, "
-            f"MAE=${cv['mae']['mean']:.1f}, MAPE={cv['mape']['mean']:.1f}%, "
-            f"RMSE@p99=${cv['rmse_p99']['mean']:.1f} || "
-            f"HO RMSLE={ho['rmsle']:.4f}, MAE=${ho['mae']:.1f}, "
-            f"MAPE={ho['mape']:.1f}%, RMSE@p99=${ho['rmse_p99']:.1f}"
-        )
+def run_catboost_tfidf_stage(
+    data_path: Path = DATA_RAW_PATH,
+    results_dir: Path = RESULTS_DIR,
+) -> dict[str, Any]:
+    """Execute Task 4.1: CatBoost + geo + amenities + fold-local TF-IDF (Experiment 6)."""
+    df = load_and_clean_listings(data_path)
+    dev_idx, ho_idx = make_dev_holdout_split(df)
+    dev_df = df.iloc[dev_idx].reset_index(drop=True)
+    holdout_df = df.iloc[ho_idx].reset_index(drop=True)
 
-    lk = out["leakage_check"]
-    print("\n=== Host ID Leakage Check (dev 5-fold CV) ===")
-    print(
-        f"StratifiedGroupKFold: RMSLE={lk['stratified_group_kfold']['cv']['rmsle']['mean']:.4f}, "
-        f"MAE=${lk['stratified_group_kfold']['cv']['mae']['mean']:.1f}, "
-        f"MAPE={lk['stratified_group_kfold']['cv']['mape']['mean']:.1f}%"
+    cb_tfidf = evaluate_catboost_experiment(
+        dev_df,
+        holdout_df,
+        make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[make_tfidf_feature_builder()],
+        ),
     )
-    print(
-        f"Naive KFold:          RMSLE={lk['naive_kfold']['cv']['rmsle']['mean']:.4f}, "
-        f"MAE=${lk['naive_kfold']['cv']['mae']['mean']:.1f}, "
-        f"MAPE={lk['naive_kfold']['cv']['mape']['mean']:.1f}%"
+
+    results_dir.mkdir(parents=True, exist_ok=True)
+    merge_metrics_json(
+        results_dir / "metrics.json",
+        {"catboost_geo_amenities_tfidf": cb_tfidf},
     )
-    gap = lk["leakage_gap"]
+    return {"catboost_geo_amenities_tfidf": cb_tfidf}
+
+
+def _print_experiment_summary(name: str, res: dict[str, Any]) -> None:
+    cv = res["cv"]
+    ho = res["holdout"]
     print(
-        f"Leakage optimism:     dRMSLE={gap['rmsle_optimism']:+.4f}, "
-        f"dMAE=${gap['mae_optimism_usd']:+.1f}, dMAPE={gap['mape_optimism_pp']:+.2f} pp"
+        f"{name:30s} ({res['n_features']:3d} feats, iters={res['final_iterations']:4d}) | "
+        f"CV RMSLE={cv['rmsle']['mean']:.4f}±{cv['rmsle']['std']:.4f}, "
+        f"MAE=${cv['mae']['mean']:.1f}, MAPE={cv['mape']['mean']:.1f}%, "
+        f"RMSE@p99=${cv['rmse_p99']['mean']:.1f} || "
+        f"HO RMSLE={ho['rmsle']:.4f}, MAE=${ho['mae']:.1f}, "
+        f"MAPE={ho['mape']:.1f}%, RMSE@p99=${ho['rmse_p99']:.1f}"
     )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run CatBoost pricing experiments.")
+    parser.add_argument(
+        "--stage",
+        choices=("tabular", "tfidf"),
+        default="tabular",
+        help="Experiment stage to execute.",
+    )
+    args = parser.parse_args()
+
+    if args.stage == "tabular":
+        out = run_catboost_tabular_stage()
+        print("=== CatBoost Tabular & Geo/Amenities (CV mean | Holdout) ===")
+        for name in ("catboost_tabular", "catboost_geo_amenities"):
+            _print_experiment_summary(name, out[name])
+
+        lk = out["leakage_check"]
+        print("\n=== Host ID Leakage Check (dev 5-fold CV) ===")
+        print(
+            f"StratifiedGroupKFold: RMSLE={lk['stratified_group_kfold']['cv']['rmsle']['mean']:.4f}, "
+            f"MAE=${lk['stratified_group_kfold']['cv']['mae']['mean']:.1f}, "
+            f"MAPE={lk['stratified_group_kfold']['cv']['mape']['mean']:.1f}%"
+        )
+        print(
+            f"Naive KFold:          RMSLE={lk['naive_kfold']['cv']['rmsle']['mean']:.4f}, "
+            f"MAE=${lk['naive_kfold']['cv']['mae']['mean']:.1f}, "
+            f"MAPE={lk['naive_kfold']['cv']['mape']['mean']:.1f}%"
+        )
+        gap = lk["leakage_gap"]
+        print(
+            f"Leakage optimism:     dRMSLE={gap['rmsle_optimism']:+.4f}, "
+            f"dMAE=${gap['mae_optimism_usd']:+.1f}, dMAPE={gap['mape_optimism_pp']:+.2f} pp"
+        )
+    elif args.stage == "tfidf":
+        out = run_catboost_tfidf_stage()
+        print("=== CatBoost + Geo/Amenities + TF-IDF (CV mean | Holdout) ===")
+        _print_experiment_summary(
+            "catboost_geo_amenities_tfidf", out["catboost_geo_amenities_tfidf"]
+        )
