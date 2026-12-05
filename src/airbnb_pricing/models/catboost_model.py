@@ -12,9 +12,18 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor, Pool
 
-from airbnb_pricing.config import DATA_RAW_PATH, RANDOM_STATE, RESULTS_DIR
+from airbnb_pricing.config import (
+    DATA_RAW_PATH,
+    EMBEDDING_CACHE_PATH,
+    RANDOM_STATE,
+    RESULTS_DIR,
+)
 from airbnb_pricing.data import load_and_clean_listings
 from airbnb_pricing.features.amenities import AmenitiesFeatureExtractor
+from airbnb_pricing.features.embeddings import (
+    extract_or_load_embeddings,
+    make_embedding_feature_builder,
+)
 from airbnb_pricing.features.geo import GeoFeatureExtractor
 from airbnb_pricing.features.tabular import extract_tabular_features
 from airbnb_pricing.features.tfidf import make_tfidf_feature_builder
@@ -341,11 +350,153 @@ def run_catboost_tfidf_stage(
     return {"catboost_geo_amenities_tfidf": cb_tfidf}
 
 
+def save_holdout_predictions(
+    holdout_df: pd.DataFrame,
+    preds: np.ndarray,
+    model_name: str,
+    path: Path,
+) -> None:
+    """Persist holdout predictions alongside key metadata columns for error analysis."""
+    keep_cols = [
+        c
+        for c in (
+            "id",
+            "host_id",
+            "price",
+            "neighbourhood_group_cleansed",
+            "neighbourhood_cleansed",
+            "room_type",
+            "property_type",
+            "accommodates",
+            "bedrooms",
+            "minimum_nights",
+            "description_len",
+            "name_clean",
+        )
+        if c in holdout_df.columns
+    ]
+    out_df = holdout_df[keep_cols].copy()
+    out_df["pred_price"] = np.asarray(preds, dtype=float)
+    out_df["model_name"] = model_name
+    out_df["error"] = out_df["pred_price"] - out_df["price"]
+    out_df["abs_error"] = np.abs(out_df["error"])
+    out_df["log_error"] = np.log1p(out_df["pred_price"]) - np.log1p(out_df["price"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out_df.to_parquet(path, index=False)
+
+
+def run_catboost_embeddings_stage(
+    data_path: Path = DATA_RAW_PATH,
+    cache_path: Path = EMBEDDING_CACHE_PATH,
+    results_dir: Path = RESULTS_DIR,
+) -> dict[str, Any]:
+    """Execute Task 4.2: extract/load BGE embeddings, run Experiments 7 & 8, save best holdout preds."""
+    df = load_and_clean_listings(data_path)
+    ids, embeddings = extract_or_load_embeddings(df, cache_path=cache_path)
+
+    dev_idx, ho_idx = make_dev_holdout_split(df)
+    dev_df = df.iloc[dev_idx].reset_index(drop=True)
+    holdout_df = df.iloc[ho_idx].reset_index(drop=True)
+
+    emb_builder = make_embedding_feature_builder(ids=ids, embeddings=embeddings)
+
+    cb_dense = evaluate_catboost_experiment(
+        dev_df,
+        holdout_df,
+        make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[emb_builder],
+        ),
+        return_artifacts=True,
+    )
+    cb_tfidf_dense = evaluate_catboost_experiment(
+        dev_df,
+        holdout_df,
+        make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[make_tfidf_feature_builder(), emb_builder],
+        ),
+        return_artifacts=True,
+    )
+
+    dense_metrics = {k: v for k, v in cb_dense.items() if k != "artifacts"}
+    tfidf_dense_metrics = {k: v for k, v in cb_tfidf_dense.items() if k != "artifacts"}
+
+    results_dir.mkdir(parents=True, exist_ok=True)
+    metrics_path = results_dir / "metrics.json"
+    merge_metrics_json(
+        metrics_path,
+        {
+            "catboost_geo_amenities_dense": dense_metrics,
+            "catboost_geo_amenities_tfidf_dense": tfidf_dense_metrics,
+        },
+    )
+
+    # Select best CatBoost model strictly by CV RMSLE mean (never by holdout)
+    catboost_builders: dict[str, FeatureBuilder] = {
+        "catboost_tabular": make_feature_builder(use_geo=False, use_amenities=False),
+        "catboost_geo_amenities": make_feature_builder(use_geo=True, use_amenities=True),
+        "catboost_geo_amenities_tfidf": make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[make_tfidf_feature_builder()],
+        ),
+        "catboost_geo_amenities_dense": make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[emb_builder],
+        ),
+        "catboost_geo_amenities_tfidf_dense": make_feature_builder(
+            use_geo=True,
+            use_amenities=True,
+            extra_builders=[make_tfidf_feature_builder(), emb_builder],
+        ),
+    }
+
+    all_metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    candidates = {
+        name: m["cv"]["rmsle"]["mean"]
+        for name, m in all_metrics.items()
+        if name in catboost_builders and isinstance(m, dict) and "cv" in m and "rmsle" in m["cv"]
+    }
+    if not candidates:
+        raise ValueError("No registered CatBoost experiments found in metrics.json.")
+    best_model_name = min(candidates, key=candidates.__getitem__)
+
+    if best_model_name == "catboost_geo_amenities_tfidf_dense":
+        best_preds = cb_tfidf_dense["artifacts"]["holdout_preds"]
+    elif best_model_name == "catboost_geo_amenities_dense":
+        best_preds = cb_dense["artifacts"]["holdout_preds"]
+    else:
+        res_win = evaluate_catboost_experiment(
+            dev_df,
+            holdout_df,
+            catboost_builders[best_model_name],
+            return_artifacts=True,
+        )
+        best_preds = res_win["artifacts"]["holdout_preds"]
+
+    save_holdout_predictions(
+        holdout_df,
+        best_preds,
+        model_name=best_model_name,
+        path=results_dir / "holdout_predictions.parquet",
+    )
+
+    return {
+        "catboost_geo_amenities_dense": dense_metrics,
+        "catboost_geo_amenities_tfidf_dense": tfidf_dense_metrics,
+        "best_model_name": best_model_name,
+    }
+
+
 def _print_experiment_summary(name: str, res: dict[str, Any]) -> None:
     cv = res["cv"]
     ho = res["holdout"]
     print(
-        f"{name:30s} ({res['n_features']:3d} feats, iters={res['final_iterations']:4d}) | "
+        f"{name:36s} ({res['n_features']:3d} feats, iters={res['final_iterations']:4d}) | "
         f"CV RMSLE={cv['rmsle']['mean']:.4f}±{cv['rmsle']['std']:.4f}, "
         f"MAE=${cv['mae']['mean']:.1f}, MAPE={cv['mape']['mean']:.1f}%, "
         f"RMSE@p99=${cv['rmse_p99']['mean']:.1f} || "
@@ -358,7 +509,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run CatBoost pricing experiments.")
     parser.add_argument(
         "--stage",
-        choices=("tabular", "tfidf"),
+        choices=("tabular", "tfidf", "embeddings"),
         default="tabular",
         help="Experiment stage to execute.",
     )
@@ -393,3 +544,12 @@ if __name__ == "__main__":
         _print_experiment_summary(
             "catboost_geo_amenities_tfidf", out["catboost_geo_amenities_tfidf"]
         )
+    elif args.stage == "embeddings":
+        out = run_catboost_embeddings_stage()
+        print("=== CatBoost + Dense Embeddings & Combined NLP (CV mean | Holdout) ===")
+        for name in (
+            "catboost_geo_amenities_dense",
+            "catboost_geo_amenities_tfidf_dense",
+        ):
+            _print_experiment_summary(name, out[name])
+        print(f"\nBest CV model saved to results/holdout_predictions.parquet: {out['best_model_name']}")
