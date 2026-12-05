@@ -1,0 +1,574 @@
+{
+  "model_name": "catboost_geo_amenities_tfidf",
+  "overall": {
+    "count": 3882,
+    "mean_price": 300.8184209170531,
+    "median_price": 182.48000000000002,
+    "rmsle": 0.3339418958353673,
+    "mae": 87.05609825049886,
+    "mape": 23.661856407674357,
+    "rmse": 260.3057832689092,
+    "mean_log_bias": 0.003912900412809562
+  },
+  "by_price_segment": [
+    {
+      "segment": "<$100",
+      "count": 928,
+      "mean_price": 69.16768318965518,
+      "median_price": 67.375,
+      "rmsle": 0.25615657245047796,
+      "mae": 15.164440140675072,
+      "mape": 22.795681988652767,
+      "rmse": 22.188971928855743,
+      "mean_log_bias": 0.11791737209314866
+    },
+    {
+      "segment": "$100-250",
+      "count": 1578,
+      "mean_price": 167.90727503168569,
+      "median_price": 165.93,
+      "rmsle": 0.253114546044689,
+      "mae": 34.81265506724564,
+      "mape": 20.616924641829478,
+      "rmse": 51.02883965697931,
+      "mean_log_bias": 0.0387975571710224
+    },
+    {
+      "segment": "$250-500",
+      "count": 791,
+      "mean_price": 348.2486978508217,
+      "median_price": 335.7,
+      "rmsle": 0.34850471666225236,
+      "mae": 94.06153413074207,
+      "mape": 27.3561934189741,
+      "rmse": 127.70107575330213,
+      "mean_log_bias": 0.001568275054664217
+    },
+    {
+      "segment": "$500-1000",
+      "count": 441,
+      "mean_price": 679.414693877551,
+      "median_price": 654.43,
+      "rmsle": 0.4105038502478158,
+      "mae": 168.44635072874453,
+      "mape": 24.409053361101844,
+      "rmse": 230.77460897536352,
+      "mean_log_bias": -0.17318513917139336
+    },
+    {
+      "segment": "$1000-2000",
+      "count": 100,
+      "mean_price": 1292.9157,
+      "median_price": 1198.585,
+      "rmsle": 0.5987471404810844,
+      "mae": 434.60181120406037,
+      "mape": 33.310884492611926,
+      "rmse": 530.9799097402899,
+      "mean_log_bias": -0.37635242957429
+    },
+    {
+      "segment": ">$2000",
+      "count": 44,
+      "mean_price": 3051.219318181818,
+      "median_price": 2615.2700000000004,
+      "rmsle": 1.2124792825959194,
+      "mae": 1745.3888175585714,
+      "mape": 55.29992337271672,
+      "rmse": 2099.2171424605585,
+      "mean_log_bias": -0.9702409852730572
+    }
+  ],
+  "by_borough": [
+    {
+      "segment": "Manhattan",
+      "count": 1756,
+      "mean_price": 420.78764236902055,
+      "median_price": 266.385,
+      "rmsle": 0.3464345948459975,
+      "mae": 123.58935082058439,
+      "mape": 25.343067946770155,
+      "rmse": 297.364328050032,
+      "mean_log_bias": 0.003348648936726586
+    },
+    {
+      "segment": "Brooklyn",
+      "count": 1293,
+      "mean_price": 217.33413766434646,
+      "median_price": 150.74,
+      "rmsle": 0.29991693275341486,
+      "mae": 59.55193436848823,
+      "mape": 21.79345181549138,
+      "rmse": 237.1471364051863,
+      "mean_log_bias": 0.003743259801071431
+    },
+    {
+      "segment": "Queens",
+      "count": 605,
+      "mean_price": 183.58543801652894,
+      "median_price": 127.53,
+      "rmsle": 0.34618149530119663,
+      "mae": 50.37520350763347,
+      "mape": 22.4506769774931,
+      "rmse": 185.95704054848142,
+      "mean_log_bias": -0.0016097260489150405
+    },
+    {
+      "segment": "Bronx",
+      "count": 160,
+      "mean_price": 171.9579375,
+      "median_price": 108.035,
+      "rmsle": 0.40930406890616344,
+      "mae": 68.18708973046776,
+      "mape": 25.406641136543733,
+      "rmse": 289.0468559044641,
+      "mean_log_bias": 0.001481128891929831
+    },
+    {
+      "segment": "Staten Island",
+      "count": 68,
+      "mean_price": 136.44867647058823,
+      "median_price": 95.185,
+      "rmsle": 0.3102532857221509,
+      "mae": 37.371908088853566,
+      "mape": 22.444763373570115,
+      "rmse": 105.73595499628965,
+      "mean_log_bias": 0.07656647917256328
+    }
+  ],
+  "by_room_type": [
+    {
+      "segment": "Entire home/apt",
+      "count": 1996,
+      "mean_price": 354.4016683366733,
+      "median_price": 220.61,
+      "rmsle": 0.3487105951350564,
+      "mae": 108.26685677029502,
+      "mape": 23.71718925416019,
+      "rmse": 329.20324118502026,
+      "mean_log_bias": -0.010305193461469683
+    },
+    {
+      "segment": "Private room",
+      "count": 1751,
+      "mean_price": 221.63233580810964,
+      "median_price": 109.03,
+      "rmsle": 0.3200995637800949,
+      "mae": 61.21353765053424,
+      "mape": 23.57171754023947,
+      "rmse": 155.630977597838,
+      "mean_log_bias": 0.013223190958025544
+    },
+    {
+      "segment": "Hotel room",
+      "count": 111,
+      "mean_price": 630.6163063063063,
+      "median_price": 525.0,
+      "rmsle": 0.2592640032364033,
+      "mae": 125.69574232427101,
+      "mape": 20.967594921965667,
+      "rmse": 196.14621379491615,
+      "mean_log_bias": 0.07073201279478111
+    },
+    {
+      "segment": "Shared room",
+      "count": 24,
+      "mean_price": 96.44791666666667,
+      "median_price": 73.245,
+      "rmsle": 0.37208857994946976,
+      "mae": 29.749811285341554,
+      "mape": 38.097348916274925,
+      "rmse": 42.45924163963032,
+      "mean_log_bias": 0.19808269849569907
+    }
+  ],
+  "by_description_length": [
+    {
+      "segment": "<100 chars",
+      "count": 387,
+      "mean_price": 225.85596899224808,
+      "median_price": 159.33,
+      "rmsle": 0.38962240101098455,
+      "mae": 76.21365365554604,
+      "mape": 24.05711409476346,
+      "rmse": 287.0932823935949,
+      "mean_log_bias": 0.03399458589836148
+    },
+    {
+      "segment": ">=100 chars",
+      "count": 3495,
+      "mean_price": 309.11898426323324,
+      "median_price": 189.87,
+      "rmsle": 0.32719423587863383,
+      "mae": 88.25667795242926,
+      "mape": 23.61808967665762,
+      "rmse": 257.1680820555471,
+      "mean_log_bias": 0.0005819669985295665
+    }
+  ],
+  "top_10_abs_errors": [
+    {
+      "id": 1643088467203020789,
+      "price": 7786.88,
+      "pred_price": 1429.9947,
+      "error": -6356.8853,
+      "abs_error": 6356.8853,
+      "log_error": -1.6942,
+      "neighbourhood_group_cleansed": "Brooklyn",
+      "neighbourhood_cleansed": "Brooklyn Heights",
+      "room_type": "Entire home/apt",
+      "accommodates": 14,
+      "name_clean": "House located in the heart of Brooklyn Heights"
+    },
+    {
+      "id": 1305822010108188588,
+      "price": 4892.77,
+      "pred_price": 258.8486,
+      "error": -4633.9214,
+      "abs_error": 4633.9214,
+      "log_error": -2.9356,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Hell's Kitchen",
+      "room_type": "Entire home/apt",
+      "accommodates": 2,
+      "name_clean": "2-Bedroom in Hudson Yards"
+    },
+    {
+      "id": 977455957209695568,
+      "price": 5825.89,
+      "pred_price": 2409.3481,
+      "error": -3416.5419,
+      "abs_error": 3416.5419,
+      "log_error": -0.8827,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Hell's Kitchen",
+      "room_type": "Entire home/apt",
+      "accommodates": 16,
+      "name_clean": "New Luxury House by Time Square with Backyard"
+    },
+    {
+      "id": 1478402008321231675,
+      "price": 3907.67,
+      "pred_price": 650.6681,
+      "error": -3257.0019,
+      "abs_error": 3257.0019,
+      "log_error": -1.7914,
+      "neighbourhood_group_cleansed": "Bronx",
+      "neighbourhood_cleansed": "Country Club",
+      "room_type": "Entire home/apt",
+      "accommodates": 10,
+      "name_clean": "The Swan Mansion"
+    },
+    {
+      "id": 727439577532735416,
+      "price": 3469.73,
+      "pred_price": 344.733,
+      "error": -3124.997,
+      "abs_error": 3124.997,
+      "log_error": -2.3065,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Nolita",
+      "room_type": "Entire home/apt",
+      "accommodates": 4,
+      "name_clean": "Cozy one bedroom condo in soho"
+    },
+    {
+      "id": 675401800609066085,
+      "price": 3356.77,
+      "pred_price": 292.1256,
+      "error": -3064.6444,
+      "abs_error": 3064.6444,
+      "log_error": -2.4384,
+      "neighbourhood_group_cleansed": "Queens",
+      "neighbourhood_cleansed": "East Elmhurst",
+      "room_type": "Entire home/apt",
+      "accommodates": 10,
+      "name_clean": "Boat for rent for 8 hours include water soda ice"
+    },
+    {
+      "id": 729721629145505897,
+      "price": 3982.27,
+      "pred_price": 1083.5907,
+      "error": -2898.6793,
+      "abs_error": 2898.6793,
+      "log_error": -1.3009,
+      "neighbourhood_group_cleansed": "Brooklyn",
+      "neighbourhood_cleansed": "Williamsburg",
+      "room_type": "Entire home/apt",
+      "accommodates": 16,
+      "name_clean": "Custom-Designed Conference Loft Brooklyn"
+    },
+    {
+      "id": 14730708,
+      "price": 3356.77,
+      "pred_price": 954.5859,
+      "error": -2402.1841,
+      "abs_error": 2402.1841,
+      "log_error": -1.2567,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Upper West Side",
+      "room_type": "Entire home/apt",
+      "accommodates": 9,
+      "name_clean": "Breathtaking City Views 3 Bed Apt. in Lincoln Sq!"
+    },
+    {
+      "id": 736216304989788040,
+      "price": 4024.3,
+      "pred_price": 1664.9642,
+      "error": -2359.3358,
+      "abs_error": 2359.3358,
+      "log_error": -0.8822,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Tribeca",
+      "room_type": "Entire home/apt",
+      "accommodates": 16,
+      "name_clean": "Unique Artist Loft Tribeca 4200 sqft"
+    },
+    {
+      "id": 31019621,
+      "price": 3999.0,
+      "pred_price": 1751.4336,
+      "error": -2247.5664,
+      "abs_error": 2247.5664,
+      "log_error": -0.8253,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Midtown",
+      "room_type": "Private room",
+      "accommodates": 6,
+      "name_clean": "Luxury on 5th Ave St. Regis 2 King BR Suite 5 Star"
+    }
+  ],
+  "top_10_log_errors": [
+    {
+      "id": 1305822010108188588,
+      "price": 4892.77,
+      "pred_price": 258.8486,
+      "error": -4633.9214,
+      "abs_error": 4633.9214,
+      "log_error": -2.9356,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Hell's Kitchen",
+      "room_type": "Entire home/apt",
+      "accommodates": 2,
+      "name_clean": "2-Bedroom in Hudson Yards"
+    },
+    {
+      "id": 1766935560850168065,
+      "price": 969.0,
+      "pred_price": 76.8441,
+      "error": -892.1559,
+      "abs_error": 892.1559,
+      "log_error": -2.5226,
+      "neighbourhood_group_cleansed": "Queens",
+      "neighbourhood_cleansed": "Jackson Heights",
+      "room_type": "Private room",
+      "accommodates": 2,
+      "name_clean": "Private Bed in Shared 2-Bed Room -Jackson Heights"
+    },
+    {
+      "id": 675401800609066085,
+      "price": 3356.77,
+      "pred_price": 292.1256,
+      "error": -3064.6444,
+      "abs_error": 3064.6444,
+      "log_error": -2.4384,
+      "neighbourhood_group_cleansed": "Queens",
+      "neighbourhood_cleansed": "East Elmhurst",
+      "room_type": "Entire home/apt",
+      "accommodates": 10,
+      "name_clean": "Boat for rent for 8 hours include water soda ice"
+    },
+    {
+      "id": 53204406,
+      "price": 1929.53,
+      "pred_price": 187.0284,
+      "error": -1742.5016,
+      "abs_error": 1742.5016,
+      "log_error": -2.329,
+      "neighbourhood_group_cleansed": "Brooklyn",
+      "neighbourhood_cleansed": "Flatbush",
+      "room_type": "Entire home/apt",
+      "accommodates": 2,
+      "name_clean": "Jjj"
+    },
+    {
+      "id": 727439577532735416,
+      "price": 3469.73,
+      "pred_price": 344.733,
+      "error": -3124.997,
+      "abs_error": 3124.997,
+      "log_error": -2.3065,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Nolita",
+      "room_type": "Entire home/apt",
+      "accommodates": 4,
+      "name_clean": "Cozy one bedroom condo in soho"
+    },
+    {
+      "id": 52638214,
+      "price": 2239.07,
+      "pred_price": 228.5581,
+      "error": -2010.5119,
+      "abs_error": 2010.5119,
+      "log_error": -2.2781,
+      "neighbourhood_group_cleansed": "Queens",
+      "neighbourhood_cleansed": "Ditmars Steinway",
+      "room_type": "Entire home/apt",
+      "accommodates": 4,
+      "name_clean": "Great location across to astoria park"
+    },
+    {
+      "id": 3191678,
+      "price": 889.51,
+      "pred_price": 94.0077,
+      "error": -795.5023,
+      "abs_error": 795.5023,
+      "log_error": -2.2378,
+      "neighbourhood_group_cleansed": "Bronx",
+      "neighbourhood_cleansed": "Fieldston",
+      "room_type": "Private room",
+      "accommodates": 2,
+      "name_clean": "Private Townhouse in Riverdale NY"
+    },
+    {
+      "id": 661630205577243354,
+      "price": 2215.7,
+      "pred_price": 247.2549,
+      "error": -1968.4451,
+      "abs_error": 1968.4451,
+      "log_error": -2.1893,
+      "neighbourhood_group_cleansed": "Queens",
+      "neighbourhood_cleansed": "Ditmars Steinway",
+      "room_type": "Entire home/apt",
+      "accommodates": 5,
+      "name_clean": "Lovely entire house across to Astoria park."
+    },
+    {
+      "id": 52706726,
+      "price": 1085.43,
+      "pred_price": 152.0787,
+      "error": -933.3513,
+      "abs_error": 933.3513,
+      "log_error": -1.9597,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "Inwood",
+      "room_type": "Entire home/apt",
+      "accommodates": 2,
+      "name_clean": "Lovely apartment in the upper Manhattan"
+    },
+    {
+      "id": 1647169607102015751,
+      "price": 2296.47,
+      "pred_price": 357.2225,
+      "error": -1939.2475,
+      "abs_error": 1939.2475,
+      "log_error": -1.8584,
+      "neighbourhood_group_cleansed": "Manhattan",
+      "neighbourhood_cleansed": "West Village",
+      "room_type": "Private room",
+      "accommodates": 2,
+      "name_clean": "Cozy studio in the heart of west village"
+    }
+  ],
+  "top_20_shap_features": [
+    {
+      "feature": "geo_cluster",
+      "mean_abs_shap": 0.129254,
+      "approx_pct_impact": 13.8
+    },
+    {
+      "feature": "tfidf_ridge_oof",
+      "mean_abs_shap": 0.114297,
+      "approx_pct_impact": 12.11
+    },
+    {
+      "feature": "minimum_nights",
+      "mean_abs_shap": 0.098867,
+      "approx_pct_impact": 10.39
+    },
+    {
+      "feature": "is_short_term",
+      "mean_abs_shap": 0.091119,
+      "approx_pct_impact": 9.54
+    },
+    {
+      "feature": "bedrooms",
+      "mean_abs_shap": 0.085919,
+      "approx_pct_impact": 8.97
+    },
+    {
+      "feature": "minimum_nights_avg_ntm",
+      "mean_abs_shap": 0.077071,
+      "approx_pct_impact": 8.01
+    },
+    {
+      "feature": "accommodates",
+      "mean_abs_shap": 0.076318,
+      "approx_pct_impact": 7.93
+    },
+    {
+      "feature": "license_type",
+      "mean_abs_shap": 0.064433,
+      "approx_pct_impact": 6.66
+    },
+    {
+      "feature": "dist_times_square_km",
+      "mean_abs_shap": 0.063069,
+      "approx_pct_impact": 6.51
+    },
+    {
+      "feature": "bath_privacy",
+      "mean_abs_shap": 0.062339,
+      "approx_pct_impact": 6.43
+    },
+    {
+      "feature": "room_type",
+      "mean_abs_shap": 0.05924,
+      "approx_pct_impact": 6.1
+    },
+    {
+      "feature": "dist_wall_street_km",
+      "mean_abs_shap": 0.042314,
+      "approx_pct_impact": 4.32
+    },
+    {
+      "feature": "availability_60",
+      "mean_abs_shap": 0.04006,
+      "approx_pct_impact": 4.09
+    },
+    {
+      "feature": "bathrooms_num",
+      "mean_abs_shap": 0.038707,
+      "approx_pct_impact": 3.95
+    },
+    {
+      "feature": "dist_manhattan_min_km",
+      "mean_abs_shap": 0.036131,
+      "approx_pct_impact": 3.68
+    },
+    {
+      "feature": "availability_30",
+      "mean_abs_shap": 0.035214,
+      "approx_pct_impact": 3.58
+    },
+    {
+      "feature": "availability_90",
+      "mean_abs_shap": 0.034274,
+      "approx_pct_impact": 3.49
+    },
+    {
+      "feature": "calculated_host_listings_count_private_rooms",
+      "mean_abs_shap": 0.032046,
+      "approx_pct_impact": 3.26
+    },
+    {
+      "feature": "amenities_count",
+      "mean_abs_shap": 0.029254,
+      "approx_pct_impact": 2.97
+    },
+    {
+      "feature": "amenity_dishwasher",
+      "mean_abs_shap": 0.028848,
+      "approx_pct_impact": 2.93
+    }
+  ]
+}
